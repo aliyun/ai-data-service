@@ -12,7 +12,7 @@ if (!existsSync('dist/index.html')) {
   if (build.status !== 0) process.exit(build.status ?? 1)
 }
 
-const mock = createMockAda()
+const mock = createMockAda({ seedDemoSessions: true })
 mock.listen(mockPort, '127.0.0.1', () => {
   console.log(`\n  Mock ADA service: http://127.0.0.1:${mockPort}`)
   console.log('  This is DEMO mode. Nothing is sent to Alibaba Cloud.')

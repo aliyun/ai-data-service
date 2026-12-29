@@ -51,6 +51,30 @@ export const ACTIONS: Readonly<Record<string, ActionSpec>> = {
   ListSkills: { method: 'POST', query: LIST_FILTERS, form: [] },
   UpdateSkill: { method: 'POST', query: ['Name'], form: ['ExpectedVersion', 'Description', 'Metadata', 'Visibility'] },
   DeleteSkill: { method: 'POST', query: ['Name'], form: [] },
+
+  // Knowledge base read-only OpenAPI (Ada/2026-07-01 OpenAPI contract).
+  ListKnowledgeBases: { method: 'POST', query: [], form: ['Name', 'Keyword', 'KnowledgeBaseType', 'Visibility', 'MaxResults', 'NextToken'] },
+  QueryKnowledgeBases: { method: 'POST', query: [], form: ['Query', 'KnowledgeBaseNames', 'MaxResults'] },
+  SearchKnowledgeBases: { method: 'POST', query: [], form: ['KnowledgeBaseNames', 'Query', 'Targets', 'MaxResults'] },
+  GetWikiPage: { method: 'POST', query: [], form: ['KnowledgeBaseName', 'WikiPageId', 'Path', 'ReleaseId'] },
+  GetOntologyObject: { method: 'POST', query: [], form: ['KnowledgeBaseName', 'OntologyObjectId', 'ReleaseId'] },
+  GetDataModelObject: { method: 'POST', query: [], form: ['KnowledgeBaseName', 'DataModelObjectId', 'ReleaseId'] },
+  GetKnowledgeDocument: { method: 'POST', query: [], form: ['KnowledgeBaseName', 'DocumentId', 'Path', 'DocumentRevisionId'] },
+
+  // Dashboard Public OpenAPI (Ada/2026-07-01 Public OpenAPI contract).
+  ListDashboards: { method: 'POST', query: [], form: ['NextToken', 'MaxResults', 'Name', 'Keyword', 'SortBy', 'SortOrder'] },
+  GetDashboard: { method: 'POST', query: [], form: ['DashboardId', 'Name', 'DashboardVersion', 'IncludeContent'] },
+  CreateDashboard: { method: 'POST', query: [], form: ['Name', 'Title', 'Description', 'FilterValues', 'CommitMessage', 'Source', 'SourceUploadId'] },
+  UpdateDashboard: { method: 'POST', query: [], form: ['DashboardId', 'Name', 'Title', 'Description', 'ExpectedRevision', 'Source', 'SourceUploadId', 'Patch', 'FilterValues', 'CommitMessage'] },
+  DeleteDashboard: { method: 'POST', query: [], form: ['DashboardId', 'ExpectedRevision'] },
+  CreateDashboardSourceUpload: { method: 'POST', query: [], form: ['SizeBytes', 'Endpoint'] },
+  ListDashboardVersions: { method: 'POST', query: [], form: ['DashboardId', 'NextToken', 'MaxResults'] },
+  PublishDashboardVersion: { method: 'POST', query: [], form: ['DashboardId', 'DashboardVersion', 'ExpectedRevision'] },
+  RestoreDashboardVersion: { method: 'POST', query: [], form: ['DashboardId', 'DashboardVersion', 'ExpectedRevision'] },
+  ExecuteDashboardQueries: { method: 'POST', query: [], form: ['DashboardId', 'DashboardVersion', 'FilterValues', 'QueryIds', 'ReuseSucceededResults', 'AutoPin'] },
+  GetDashboardExecution: { method: 'POST', query: [], form: ['DashboardId', 'ExecutionId'] },
+  GetDashboardExecutionResult: { method: 'POST', query: [], form: ['DashboardId', 'ExecutionId', 'NextToken', 'MaxResults'] },
+  CancelDashboardExecution: { method: 'POST', query: [], form: ['DashboardId', 'ExecutionId'] },
 }
 
 export function getAction(name: string): ActionSpec | undefined {

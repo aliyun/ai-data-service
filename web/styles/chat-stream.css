@@ -1,0 +1,640 @@
+/* Ported Ada conversation stream UI styles (TurnProcess, Trace, ToolCall, UserMessage, AssistantMessage, Questionnaire).
+ * Zero raw color literals: every color consumes tokens.css or color-mix(). */
+
+/* ---- UserMessageBubble (rounded-xl muted bubble + hover copy bar) ---- */
+.aw-user-msg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.aw-user-bubble {
+  max-width: min(80%, 640px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--user-bubble);
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.aw-user-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.aw-user-expand-btn:hover {
+  color: var(--text-strong);
+}
+
+.aw-user-msg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-out);
+}
+
+.aw-user-msg:hover .aw-user-msg-actions,
+.aw-user-msg:focus-within .aw-user-msg-actions {
+  opacity: 1;
+}
+
+.aw-msg-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-msg-icon-btn:hover:not(:disabled) {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+.aw-msg-icon-btn:disabled {
+  opacity: 0.5;
+}
+
+/* ---- TurnProcess & Trace Rail (exact Ada border-b summary header + vertical connector) ---- */
+.aw-trace {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+}
+
+.aw-turn-process-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+  font-size: 13.5px;
+  transition: color var(--transition);
+}
+
+.aw-turn-process-trigger:hover {
+  color: var(--text-strong);
+}
+
+.aw-turn-process-trigger:disabled {
+  cursor: default;
+}
+
+.aw-turn-process-leading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.aw-turn-agent-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex: none;
+  background: var(--surface-subtle);
+}
+
+.aw-turn-agent-name {
+  font-weight: 500;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.aw-turn-status-text {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-turn-status-text.is-error {
+  color: var(--danger);
+}
+
+.aw-turn-status-text.is-running {
+  background: linear-gradient(
+    90deg,
+    var(--text-muted) 0%,
+    var(--aw-stream-shimmer-mid) 50%,
+    var(--text-muted) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: aw-trace-shimmer 1.8s linear infinite;
+}
+
+@keyframes aw-trace-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-turn-status-text.is-running {
+    animation: none;
+    background: none;
+    color: var(--text-muted);
+  }
+}
+
+.aw-turn-chevron {
+  color: var(--text-subtle);
+  flex: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.aw-turn-chevron.open {
+  transform: rotate(90deg);
+}
+
+.aw-turn-process-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 4px;
+}
+
+/* Individual Trace row (Thought / Tool / Plan) */
+.aw-trace-row {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.aw-trace-line-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-trace-line-btn:hover:not(:disabled) {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+.aw-trace-line-btn:disabled {
+  cursor: default;
+}
+
+.aw-trace-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.aw-trace-title {
+  color: var(--text);
+  font-weight: 450;
+  white-space: nowrap;
+  flex: none;
+}
+
+.aw-trace-summary {
+  color: var(--text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.aw-trace-subagent-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--aw-subagent-badge-bg);
+  color: var(--aw-subagent-badge-fg);
+  font-size: 11px;
+  font-weight: 500;
+  flex: none;
+}
+
+.aw-trace-rail-content {
+  margin: 4px 0 6px 7px;
+  padding-left: 16px;
+  border-left: 1px solid var(--aw-trace-rail);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aw-thought-prose {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Labeled code card (used for Tool Input/Output & Markdown fenced blocks) */
+.aw-code-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--surface-subtle);
+  margin: 8px 0;
+}
+
+.aw-code-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  background: var(--aw-code-header-bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.aw-code-card-lang {
+  font-family: var(--font-mono);
+  text-transform: lowercase;
+}
+
+.aw-code-card-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-code-card-copy:hover {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+.aw-code-card pre {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 260px;
+  overflow: auto;
+  font: 12.5px/19px var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: transparent;
+  color: var(--text);
+}
+
+.aw-code-card pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Execution Plan card */
+.aw-plan-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aw-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.aw-plan-progress {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.aw-plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aw-plan-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text);
+}
+
+.aw-plan-item.is-completed {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* ---- AssistantMessage & Toolbar ---- */
+.aw-assistant-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aw-assistant-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.72;
+  transition: opacity 150ms var(--ease-out);
+}
+
+.aw-assistant-msg:hover .aw-assistant-toolbar,
+.aw-assistant-msg:focus-within .aw-assistant-toolbar {
+  opacity: 1;
+}
+
+/* ---- PermissionItem (Ada inline compact card) ---- */
+.aw-perm-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aw-perm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.aw-perm-media {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  color: var(--text-strong);
+  flex: none;
+}
+
+.aw-perm-content {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aw-perm-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.aw-perm-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-perm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.aw-perm-queue-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--aw-questionnaire-step-bg);
+  color: var(--aw-questionnaire-step-fg);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ---- MultiQuestionCard Stepper (Ada Questionnaire) ---- */
+.aw-questionnaire {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aw-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aw-q-progress {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--aw-questionnaire-step-bg);
+  color: var(--aw-questionnaire-step-fg);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.aw-q-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.aw-q-subtitle {
+  margin: -6px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.aw-q-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aw-q-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.aw-q-choice:hover {
+  background: var(--shell-hover);
+}
+
+.aw-q-choice.selected {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent-subtle) 35%, var(--surface));
+}
+
+.aw-q-choice input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.aw-q-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+
+.aw-q-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Floating Scroll-to-Bottom Button ---- */
+.aw-scroll-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.aw-scroll-bottom-btn {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-hover);
+  transition: background var(--transition), transform var(--transition);
+}
+
+.aw-scroll-bottom-btn:hover {
+  background: var(--shell-hover);
+  transform: translateX(-50%) translateY(-1px);
+}
+
+/* ---- Follow-up Question Chips (analysis-actions) ---- */
+.aw-followup-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.aw-followup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.aw-followup-chip:hover:not(:disabled) {
+  background: var(--shell-hover);
+  border-color: var(--border-strong);
+}
+
+.aw-followup-chip:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.aw-followup-text {
+  overflow-wrap: anywhere;
+}

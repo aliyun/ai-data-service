@@ -39,6 +39,12 @@ export interface AgentSummary {
   displayName: string
   description: string
   official: boolean
+  agentId?: string
+  visibility?: string
+  toolsCount?: number
+  skillsCount?: number
+  createdAt?: number
+  updatedAt?: number
 }
 
 export interface AgentDetail extends AgentSummary {
@@ -52,23 +58,49 @@ export interface AgentDetail extends AgentSummary {
   canModify: boolean
   canDelete: boolean
   rawTools: unknown[]
+  suggestedQuestions?: string[]
+}
+
+function stringList(value: unknown): string[] {
+  return asArray(value)
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter(Boolean)
 }
 
 export async function listAgents(): Promise<AgentSummary[]> {
   const agents = await listAll('ListAgents', 'Agents')
   return agents
-    .map((agent) => ({
-      name: asText(agent.name),
-      displayName: asText(agent.displayName),
-      description: asText(agent.description),
-      official: agent.official === true,
-    }))
+    .map((agent) => {
+      const agentId = asText(agent.agentId ?? agent.AgentId)
+      const visibility = asText(agent.visibility ?? agent.Visibility)
+      const tools = asArray(agent.tools ?? agent.Tools)
+      const skills = asArray(agent.skills ?? agent.Skills)
+      const createdAt = asOptionalNumber(agent.createdAt ?? agent.CreatedAt)
+      const updatedAt = asOptionalNumber(agent.updatedAt ?? agent.UpdatedAt)
+      return {
+        name: asText(agent.name ?? agent.Name),
+        displayName: asText(agent.displayName ?? agent.DisplayName),
+        description: asText(agent.description ?? agent.Description),
+        official: agent.official === true || agent.Official === true,
+        ...(agentId ? { agentId } : {}),
+        ...(visibility ? { visibility } : {}),
+        ...(tools.length > 0 ? { toolsCount: tools.length } : {}),
+        ...(skills.length > 0 ? { skillsCount: skills.length } : {}),
+        ...(createdAt !== undefined ? { createdAt } : {}),
+        ...(updatedAt !== undefined ? { updatedAt } : {}),
+      }
+    })
     .filter((agent) => agent.name)
 }
 
 export async function getAgent(name: string): Promise<AgentDetail> {
   const agent = await callAda('GetAgent', { Name: name })
   const version = asOptionalNumber(agent.AgentVersion)
+  const agentId = asText(agent.AgentId ?? agent.agentId)
+  const createdAt = asOptionalNumber(agent.CreatedAt ?? agent.createdAt)
+  const updatedAt = asOptionalNumber(agent.UpdatedAt ?? agent.updatedAt)
+  const metadata = asObject(agent.Metadata ?? agent.metadata)
+  const suggestedQuestions = stringList(metadata.suggestedQuestions)
   return {
     name: asText(agent.Name) || name,
     displayName: asText(agent.DisplayName),
@@ -83,6 +115,10 @@ export async function getAgent(name: string): Promise<AgentDetail> {
     canModify: agent.CanModify === true,
     canDelete: agent.CanDelete === true,
     rawTools: asArray(agent.Tools),
+    ...(agentId ? { agentId } : {}),
+    ...(createdAt !== undefined ? { createdAt } : {}),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+    ...(suggestedQuestions.length > 0 ? { suggestedQuestions } : {}),
     ...(version !== undefined ? { version } : {}),
   }
 }
@@ -163,6 +199,11 @@ export interface SkillSummary {
   status: string
   canModify: boolean
   canDelete: boolean
+  displayName?: string
+  category?: string
+  version?: string
+  createdAt?: number
+  updatedAt?: number
 }
 
 export interface SkillDetail extends SkillSummary {
@@ -181,21 +222,38 @@ export function skillExtraMetadata(metadata: Json): Json {
 export async function listSkills(): Promise<SkillSummary[]> {
   const skills = await listAll('ListSkills', 'Skills')
   return skills
-    .map((skill) => ({
-      name: asText(skill.name),
-      description: asText(skill.description),
-      official: skill.official === true,
-      visibility: asText(skill.visibility),
-      status: asText(skill.status),
-      canModify: skill.canModify === true,
-      canDelete: skill.canDelete === true,
-    }))
+    .map((skill) => {
+      const displayName = asText(skill.displayName ?? skill.DisplayName)
+      const category = asText(skill.category ?? skill.Category)
+      const version = asText(skill.version ?? skill.Version)
+      const createdAt = asOptionalNumber(skill.createdAt ?? skill.CreatedAt)
+      const updatedAt = asOptionalNumber(skill.updatedAt ?? skill.UpdatedAt)
+      return {
+        name: asText(skill.name ?? skill.Name),
+        description: asText(skill.description ?? skill.Description),
+        official: skill.official === true || skill.Official === true,
+        visibility: asText(skill.visibility ?? skill.Visibility),
+        status: asText(skill.status ?? skill.Status),
+        canModify: skill.canModify === true || skill.CanModify === true,
+        canDelete: skill.canDelete === true || skill.CanDelete === true,
+        ...(displayName ? { displayName } : {}),
+        ...(category ? { category } : {}),
+        ...(version ? { version } : {}),
+        ...(createdAt !== undefined ? { createdAt } : {}),
+        ...(updatedAt !== undefined ? { updatedAt } : {}),
+      }
+    })
     .filter((skill) => skill.name)
 }
 
 export async function getSkill(name: string): Promise<SkillDetail> {
   const skill = await callAda('GetSkill', { Name: name, Network: 'public' })
   const metadata = asObject(skill.Metadata)
+  const displayName = asText(skill.DisplayName ?? skill.displayName)
+  const category = asText(skill.Category ?? skill.category)
+  const version = asText(skill.Version ?? skill.version)
+  const createdAt = asOptionalNumber(skill.CreatedAt ?? skill.createdAt)
+  const updatedAt = asOptionalNumber(skill.UpdatedAt ?? skill.updatedAt)
   return {
     name: asText(skill.Name) || name,
     description: asText(skill.Description),
@@ -207,6 +265,11 @@ export async function getSkill(name: string): Promise<SkillDetail> {
     skillMd: asText(metadata.skillMd),
     downloadUrl: asText(skill.DownloadUrl),
     extraMetadata: skillExtraMetadata(metadata),
+    ...(displayName ? { displayName } : {}),
+    ...(category ? { category } : {}),
+    ...(version ? { version } : {}),
+    ...(createdAt !== undefined ? { createdAt } : {}),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
   }
 }
 

@@ -100,8 +100,8 @@ test('only allowlisted actions are reachable', async () => {
   assert.equal(getAction('toString'), undefined)
 })
 
-test('the allowlist covers the Agent, Session, Model and Skill operations', () => {
-  assert.equal(Object.keys(ACTIONS).length, 21)
+test('the allowlist covers the Agent, Session, Model, Skill, read-only Knowledge and Dashboard operations', () => {
+  assert.equal(Object.keys(ACTIONS).length, 41)
 })
 
 test('reports a missing configuration before any upstream call', async () => {

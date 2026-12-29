@@ -3,7 +3,10 @@
 //   审批 -> tool approval   提问 -> question   断流 -> dropped stream   失败 -> failed turn   慢 -> long, cancellable turn
 import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { canonicalQuery, computeSignature, sha256Hex } from '../server/acs3.ts'
+import { DASHBOARD_ACTIONS, DashboardMockError, createDashboardMock } from './mock-dashboard.ts'
+import { KNOWLEDGE_ACTIONS, KnowledgeMockError, createKnowledgeMock } from './mock-knowledge.ts'
 
 export const MOCK_ACCESS_KEY_ID = 'mock-access-key-id'
 export const MOCK_ACCESS_KEY_SECRET = 'mock-access-key-secret'
@@ -109,6 +112,8 @@ function parseJson(value: string | undefined): unknown {
 export interface MockOptions {
   /** Delay between streamed chunks. */
   chunkDelayMs?: number
+  /** Pre-seed demo sessions across time buckets for `npm run demo`. Default false so tests start clean. */
+  seedDemoSessions?: boolean
 }
 
 export function createMockAda(options: MockOptions = {}): Server {
@@ -117,49 +122,147 @@ export function createMockAda(options: MockOptions = {}): Server {
   const clientTokens = new Map<string, string>()
   const agents = new Map<string, Json>([
     ['ada-assistant', {
-      AgentId: 'agent_mock_official', Name: 'ada-assistant', DisplayName: 'Ada 助手', Description: '通用的数据智能助手，可以回答问题并分析数据。',
+      AgentId: 'agent_mock_official', Name: 'ada-assistant', DisplayName: 'Ada', Description: '多智能体协同完成复杂数据任务',
       SystemPrompt: '你是一名数据智能助手。', Tools: [], Skills: [{ name: 'data-analysis' }], KnowledgeBases: [], Visibility: 'tenant', Status: 'published',
+      Metadata: { suggestedQuestions: ['汇总近 30 天订单量与 GMV 趋势', '解释什么是成交转化率口径', '对比周末与工作日的下单分布', '推荐适合分析营收异常的技能'] },
       AgentVersion: 1, CreatedAt: 1788332400000, UpdatedAt: 1788332400000, CanModify: false, CanDelete: false, Official: true,
     }],
     ['data-analyst-agent', {
       AgentId: 'agent_mock_analyst', Name: 'data-analyst-agent', DisplayName: '数据分析专家', Description: '理解业务问题，查询数据并给出带图表的分析结论。',
-      SystemPrompt: '你是一名数据分析专家。', Tools: [], Skills: [{ name: 'data-analysis' }, { name: 'sql-optimizer' }], KnowledgeBases: [], Visibility: 'tenant', Status: 'published',
+      SystemPrompt: '你是一名数据分析专家。', Tools: [{ mcpServerName: 'ada-official' }], Skills: [{ name: 'data-analysis' }, { name: 'sql-optimizer' }, { name: 'knowledge-retrieval' }], KnowledgeBases: [{ name: 'trade-analytics-kb' }], Visibility: 'tenant', Status: 'published',
+      Metadata: { suggestedQuestions: ['分析近 30 天销售增长的核心驱动', '排查订单量异常下跌的渠道', '查看支付转化漏斗各阶段流失', '基于 trade-analytics-kb 核对 GMV 口径'] },
       AgentVersion: 1, CreatedAt: 1788332400000, UpdatedAt: 1788332400000, CanModify: false, CanDelete: false, Official: true,
     }],
     ['data-governance-agent', {
       AgentId: 'agent_mock_governance', Name: 'data-governance-agent', DisplayName: '数据治理专家', Description: '盘点数据资产，检查数据质量与权限风险。',
-      SystemPrompt: '你是一名数据治理专家。', Tools: [], Skills: [], KnowledgeBases: [], Visibility: 'tenant', Status: 'published',
+      SystemPrompt: '你是一名数据治理专家。', Tools: [], Skills: [{ name: 'alert-diagnostics' }], KnowledgeBases: [], Visibility: 'tenant', Status: 'published',
+      Metadata: { suggestedQuestions: ['排查 SLA 超时的核心调度任务', '盘点最近 7 天未授权访问风险', '生成数据质量周度体检清单'] },
       AgentVersion: 1, CreatedAt: 1788332400000, UpdatedAt: 1788332400000, CanModify: false, CanDelete: false, Official: true,
     }],
     ['code-review-agent', {
       AgentId: 'agent_mock_custom', Name: 'code-review-agent', DisplayName: 'CR 代码评审', Description: '分析代码变更并生成评审意见。',
       SystemPrompt: '请检查代码变更的正确性、安全性和可维护性。', Tools: [{ mcpServerName: 'code-repository-mcp' }], Skills: [{ name: 'code-review' }], KnowledgeBases: [], Visibility: 'user', Status: 'draft',
+      Metadata: { suggestedQuestions: ['评审当前 SQL 变更的性能风险', '检查接口鉴权与参数校验漏洞'] },
       AgentVersion: 2, CreatedAt: 1788332400000, UpdatedAt: 1788332700000, CanModify: true, CanDelete: true, Official: false,
     }],
     ['daily-report-agent', {
       AgentId: 'agent_mock_report', Name: 'daily-report-agent', DisplayName: '经营日报助手', Description: '每天汇总核心经营指标，生成可直接发送的日报。',
       SystemPrompt: '你负责生成经营日报。', Tools: [], Skills: [{ name: 'report-writer' }], KnowledgeBases: [], Visibility: 'user', Status: 'published',
+      Metadata: { suggestedQuestions: ['生成昨日经营核心指标日报', '输出本周渠道表现对比周报'] },
       AgentVersion: 3, CreatedAt: 1788332400000, UpdatedAt: 1788332900000, CanModify: true, CanDelete: true, Official: false,
     }],
   ])
   const skills = new Map<string, Json>([
     ['data-analysis', {
-      SkillId: 'skill_mock_official', Name: 'data-analysis', Description: '官方数据分析能力。', Visibility: 'tenant', Status: 'PUBLISHED',
+      SkillId: 'skill_mock_official', Name: 'data-analysis', DisplayName: '智能数据分析', Category: 'dataInsight', Version: 'v1.4',
+      Description: '官方数据分析能力，自动拆解问题并输出指标洞察与 SQL。', Visibility: 'tenant', Status: 'PUBLISHED',
       CreatedAt: 1760000000000, UpdatedAt: 1760000000000, Metadata: { skillMd: '# 数据分析\n\n分析表格并给出结论。' }, CanModify: false, CanDelete: false, Official: true,
     }],
+    ['knowledge-retrieval', {
+      SkillId: 'skill_mock_kb', Name: 'knowledge-retrieval', DisplayName: '知识库语义检索', Category: 'knowledge', Version: 'v1.2',
+      Description: '检索 Wiki、本体对象、数据模型与文档，确保口径一致。', Visibility: 'tenant', Status: 'PUBLISHED',
+      CreatedAt: 1760000000000, UpdatedAt: 1760000200000, Metadata: { skillMd: '# 知识库语义检索\n\n优先检索已发布知识库中的指标定义与业务规则，再组织 SQL 与分析结论。' }, CanModify: false, CanDelete: false, Official: true,
+    }],
     ['code-review', {
-      SkillId: 'skill_mock_custom', Name: 'code-review', Description: '检查代码质量、安全风险和编码规范。', Visibility: 'user', Status: 'PUBLISHED',
+      SkillId: 'skill_mock_custom', Name: 'code-review', DisplayName: '代码与 SQL 评审', Category: 'development', Version: 'v1.0',
+      Description: '检查代码质量、安全风险和编码规范。', Visibility: 'user', Status: 'PUBLISHED',
       CreatedAt: 1760000000000, UpdatedAt: 1760000300000, Metadata: { skillMd: '# Code Review\n\n检查代码质量与安全风险。' }, CanModify: true, CanDelete: true, Official: false,
     }],
     ['sql-optimizer', {
-      SkillId: 'skill_mock_sql', Name: 'sql-optimizer', Description: '分析慢 SQL 的执行计划，给出索引和改写建议。', Visibility: 'tenant', Status: 'PUBLISHED',
+      SkillId: 'skill_mock_sql', Name: 'sql-optimizer', DisplayName: 'SQL 执行计划优化', Category: 'dataInsight', Version: 'v2.1',
+      Description: '分析慢 SQL 的执行计划，给出索引和改写建议。', Visibility: 'tenant', Status: 'PUBLISHED',
       CreatedAt: 1760000000000, UpdatedAt: 1760000000000, Metadata: { skillMd: '# SQL 优化\n\n读取执行计划，定位全表扫描和数据倾斜。' }, CanModify: false, CanDelete: false, Official: true,
     }],
+    ['alert-diagnostics', {
+      SkillId: 'skill_mock_alert', Name: 'alert-diagnostics', DisplayName: 'SLA 告警诊断', Category: 'ops', Version: 'v1.1',
+      Description: '自动定位批任务延迟根因并生成上游依赖影响面。', Visibility: 'tenant', Status: 'PUBLISHED',
+      CreatedAt: 1760000000000, UpdatedAt: 1760000100000, Metadata: { skillMd: '# SLA 告警诊断\n\n分析作业运行耗时、分区倾斜与上游阻塞链。' }, CanModify: false, CanDelete: false, Official: true,
+    }],
     ['report-writer', {
-      SkillId: 'skill_mock_report', Name: 'report-writer', Description: '把指标和结论整理成结构清晰的经营报告。', Visibility: 'user', Status: 'PUBLISHED',
+      SkillId: 'skill_mock_report', Name: 'report-writer', DisplayName: '经营报告撰写', Category: 'report', Version: 'v1.3',
+      Description: '把指标和结论整理成结构清晰的经营报告。', Visibility: 'user', Status: 'PUBLISHED',
       CreatedAt: 1760000000000, UpdatedAt: 1760000400000, Metadata: { skillMd: '# 报告撰写\n\n先写结论，再给数据和建议。' }, CanModify: true, CanDelete: true, Official: false,
     }],
   ])
+
+  if (options.seedDemoSessions) {
+    const now = Date.now()
+    const hour = 3_600_000
+    const day = 86_400_000
+    const seedSessions: Array<{ id: string; agent: string; title: string; at: number; q: string; a: string; tool?: string }> = [
+      {
+        id: 'demo-sess-today',
+        agent: 'data-analyst-agent',
+        title: '近 30 天销售增长归因分析',
+        at: now - 35 * 60_000,
+        q: '请帮我分析近 30 天销售额增长的主要驱动因素。',
+        tool: '查询订单表 dws_trade_order_1d',
+        a: DEMO_REPORT,
+      },
+      {
+        id: 'demo-sess-yesterday',
+        agent: 'ada-assistant',
+        title: 'GMV 口径核对与规则说明',
+        at: now - day - 2 * hour,
+        q: '帮我确认一下 GMV 指标是否剔除退款订单？',
+        tool: '检索知识库 trade-analytics-kb',
+        a: '根据知识库 `trade-analytics-kb` 中的指标定义：**GMV（成交总额）** 包含已支付但后续退款的订单金额，用于衡量交易规模；如需评估净营收，请使用 **净成交额（Net GMV）**。',
+      },
+      {
+        id: 'demo-sess-week',
+        agent: 'code-review-agent',
+        title: '评审订单聚合 SQL 分区条件',
+        at: now - 3 * day,
+        q: '检查这段 SQL 是否有全表扫描风险。',
+        tool: '执行计划静态扫描',
+        a: '发现 1 处风险：外层 `WHERE` 使用了 `DATE(created_at)` 函数包裹分区键 `dt`，建议改写为直接过滤 `dt >= \'2026-12-01\'` 以命中分区裁剪。',
+      },
+      {
+        id: 'demo-sess-earlier',
+        agent: 'daily-report-agent',
+        title: '11 月经营复盘周报草稿',
+        at: now - 38 * day,
+        q: '汇总上月核心指标并生成简报。',
+        a: '### 11 月经营简报\n\n- 累计订单量较 10 月增长 **9.4%**，会员复购占比提升至 **46%**。\n- 综合毛利率维持 **34.8%**，整体经营指标达成月度目标。',
+      },
+    ]
+    for (const item of seedSessions) {
+      const history: { method: string; params: Json }[] = [
+        { method: 'session/update', params: { sessionId: item.id, update: { sessionUpdate: 'user_message_chunk', content: { type: 'text', text: item.q } } } },
+      ]
+      if (item.tool) {
+        history.push({
+          method: 'session/update',
+          params: {
+            sessionId: item.id,
+            update: {
+              sessionUpdate: 'tool_call',
+              toolCallId: `seed-tool-${item.id}`,
+              title: item.tool,
+              kind: 'search',
+              status: 'completed',
+              rawInput: { scope: 'demo' },
+              content: [{ type: 'content', content: { type: 'text', text: '已返回 3 条匹配记录' } }],
+            },
+          },
+        })
+      }
+      history.push({ method: 'session/update', params: { sessionId: item.id, update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: item.a } } } })
+      sessions.set(item.id, {
+        sessionId: item.id,
+        agentName: item.agent,
+        title: item.title,
+        createdAt: item.at - 120_000,
+        updatedAt: item.at,
+        modelId: MODELS[0]!.Id,
+        thinkingLevel: 'medium',
+        epoch: `epoch-seed-${item.id}`,
+        offset: history.length,
+        history,
+        subscribers: new Set(),
+      })
+    }
+  }
 
   function getSession(params: Json): Session {
     const session = sessions.get(text(params.sessionId))
@@ -428,18 +531,29 @@ export function createMockAda(options: MockOptions = {}): Server {
   function agentSummary(agent: Json): Json {
     return {
       agentId: agent.AgentId, name: agent.Name, official: agent.Official, displayName: agent.DisplayName, description: agent.Description,
-      tools: agent.Tools, skills: agent.Skills,
+      visibility: agent.Visibility, tools: agent.Tools, skills: agent.Skills, createdAt: agent.CreatedAt, updatedAt: agent.UpdatedAt,
     }
   }
 
   function skillSummary(skill: Json): Json {
     return {
-      skillId: skill.SkillId, name: skill.Name, official: skill.Official, description: skill.Description, visibility: skill.Visibility,
-      status: skill.Status, createdAt: skill.CreatedAt, canModify: skill.CanModify, canDelete: skill.CanDelete,
+      skillId: skill.SkillId, name: skill.Name, displayName: skill.DisplayName, category: skill.Category, version: skill.Version,
+      official: skill.Official, description: skill.Description, visibility: skill.Visibility,
+      status: skill.Status, createdAt: skill.CreatedAt, updatedAt: skill.UpdatedAt, canModify: skill.CanModify, canDelete: skill.CanDelete,
     }
   }
 
+  let serverRef: Server | undefined
+  const knowledge = createKnowledgeMock(() => {
+    const addr = serverRef?.address()
+    const port = addr && typeof addr === 'object' ? (addr as AddressInfo).port : 8788
+    return `http://127.0.0.1:${port}`
+  })
+  const dashboard = createDashboardMock()
+
   function handleAction(action: string, input: Json): Json {
+    if (KNOWLEDGE_ACTIONS.has(action)) return knowledge.handleAction(action, input)
+    if (DASHBOARD_ACTIONS.has(action)) return dashboard.handleAction(action, input)
     switch (action) {
       case 'ListModels':
         return { Models: MODELS, Total: MODELS.length, MaxResults: 20, NextToken: '', RequestId: requestId() }
@@ -626,12 +740,13 @@ export function createMockAda(options: MockOptions = {}): Server {
     if (headers['x-acs-version'] !== '2026-07-01') throw new ApiFailure(400, 'InvalidVersion', 'Specified version is not valid.')
   }
 
-  return createServer((req, res) => {
+  serverRef = createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://mock')
+    if (req.method === 'GET' && knowledge.handleDownload(url.pathname, res)) return
     const chunks: Buffer[] = []
     req.on('data', (chunk: Buffer) => chunks.push(chunk))
     req.on('end', () => {
       try {
-        const url = new URL(req.url ?? '/', 'http://mock')
         const query = Object.fromEntries(url.searchParams)
         const body = Buffer.concat(chunks).toString('utf8')
         verifySignature(req, query, body)
@@ -643,7 +758,9 @@ export function createMockAda(options: MockOptions = {}): Server {
         res.writeHead(200, { 'content-type': 'application/json' })
         res.end(JSON.stringify(result))
       } catch (error) {
-        const failure = error instanceof ApiFailure ? error : new ApiFailure(500, 'InternalError', 'Internal server error.')
+        const failure = error instanceof ApiFailure || error instanceof KnowledgeMockError || error instanceof DashboardMockError
+          ? error
+          : new ApiFailure(500, 'InternalError', 'Internal server error.')
         if (res.headersSent) {
           res.destroy()
           return
@@ -654,4 +771,5 @@ export function createMockAda(options: MockOptions = {}): Server {
       }
     })
   })
+  return serverRef
 }

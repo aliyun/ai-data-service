@@ -46,7 +46,7 @@ a { color: inherit; }
 .history-more { margin: 4px 6px; }
 .sidebar-footer { padding: 8px 0 12px; }
 
-.content { flex: 1; min-width: 0; margin: 0 6px 6px 0; background: var(--surface); border-radius: var(--radius-surface); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 0 1px var(--border); }
+.content { flex: 1; min-width: 0; margin: 0 6px 6px 0; background: var(--surface); border-radius: var(--radius-surface); overflow: hidden; display: flex; flex-direction: column; box-shadow: none; }
 
 /* ---- Controls ---- */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text-strong); text-decoration: none; white-space: nowrap; transition: background var(--transition), border-color var(--transition); }
@@ -193,7 +193,7 @@ a { color: inherit; }
 .conversation-head { height: 48px; flex: none; display: flex; align-items: center; padding: 8px 16px; }
 .conversation-head h1 { font-size: 14px; font-weight: 500; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conversation-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.conversation-column { max-width: 840px; margin: 0 auto; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.conversation-column { max-width: 840px; margin: 0 auto; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
 .conversation-loading { display: flex; justify-content: center; padding: 48px 0; }
 .conversation-composer { flex: none; width: 100%; max-width: 840px; margin: 0 auto; padding: 0 20px 4px; display: flex; flex-direction: column; gap: 8px; }
 .composer-note { text-align: center; font-size: 12px; line-height: 18px; color: var(--text-subtle); padding: 2px 0; }
@@ -257,3 +257,4 @@ a { color: inherit; }
 .question-option input { margin-top: 4px; accent-color: var(--accent); }
 .question-label { display: block; color: var(--text-strong); }
 .question-description { display: block; font-size: 12px; line-height: 18px; color: var(--text-muted); }
+

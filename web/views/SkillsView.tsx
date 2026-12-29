@@ -1,12 +1,28 @@
-import { Download, Pencil, Plus, Search, Sparkles, Trash2 } from 'lucide-react'
+// Ada-styled Skills catalog view with category-grouped cards.
+import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ConfirmDialog, Dialog, ErrorBanner, Field, MarkdownText, Spinner } from '../components/ui.tsx'
-import { createSkill, deleteSkill, getSkill, listSkills, updateSkill, type SkillDetail, type SkillSource, type SkillSummary } from '../lib/ada.ts'
+import { ManagementShell, OfficialBadge, OwnerBadge } from '../components/shared/ManagementShell.tsx'
+import { SkillDetailDialog } from '../components/skills/SkillDetailDialog.tsx'
+import { SkillIconTile } from '../components/skills/SkillIconTile.tsx'
+import { ConfirmDialog, Dialog, ErrorBanner, Field, Spinner } from '../components/ui.tsx'
+import {
+  createSkill,
+  deleteSkill,
+  listSkills,
+  updateSkill,
+  type SkillDetail,
+  type SkillSource,
+  type SkillSummary,
+} from '../lib/ada.ts'
 import { errorText } from '../lib/api.ts'
+import { buildSkillCategoryGroups, resolveSkillCategory } from '../lib/skill-category.ts'
+
+type Tab = 'all' | 'custom' | 'official'
 
 export function SkillsView() {
   const [skills, setSkills] = useState<SkillSummary[]>()
   const [error, setError] = useState('')
+  const [tab, setTab] = useState<Tab>('all')
   const [query, setQuery] = useState('')
   const [viewing, setViewing] = useState<string>()
   const [editing, setEditing] = useState<SkillDetail | 'new'>()
@@ -25,42 +41,84 @@ export function SkillsView() {
     void refresh()
   }, [refresh])
 
-  const visible = useMemo(() => {
-    const keyword = query.trim().toLowerCase()
-    return (skills ?? []).filter((skill) => !keyword || `${skill.name} ${skill.description}`.toLowerCase().includes(keyword))
-  }, [skills, query])
+  const counts = useMemo(() => {
+    const list = skills ?? []
+    const official = list.filter((s) => s.official).length
+    return { all: list.length, official, custom: list.length - official }
+  }, [skills])
+
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLocaleLowerCase()
+    return (skills ?? []).filter((skill) => {
+      if (tab === 'official' && !skill.official) return false
+      if (tab === 'custom' && skill.official) return false
+      if (!keyword) return true
+      return `${skill.name} ${skill.displayName ?? ''} ${skill.description}`.toLocaleLowerCase().includes(keyword)
+    })
+  }, [skills, tab, query])
+
+  const groups = useMemo(() => buildSkillCategoryGroups(filtered), [filtered])
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1>技能</h1>
-        <button type="button" className="button button-primary" onClick={() => setEditing('new')}><Plus size={16} />新建技能</button>
-      </div>
-      <div className="toolbar">
-        <div className="search-box search-box-toolbar">
-          <Search size={16} />
-          <input value={query} placeholder="搜索技能" aria-label="搜索技能" onChange={(event) => setQuery(event.target.value)} />
-        </div>
-      </div>
+    <ManagementShell<Tab>
+      title="技能"
+      subtitle="按业务领域浏览并管理可复用的技能包，支持 Markdown 与 ZIP 两种来源"
+      tabs={[
+        { value: 'all', label: '全部', count: counts.all },
+        { value: 'custom', label: '我的', count: counts.custom },
+        { value: 'official', label: '官方', count: counts.official },
+      ]}
+      tabValue={tab}
+      onTabChange={setTab}
+      searchValue={query}
+      onSearchChange={setQuery}
+      searchPlaceholder="搜索技能名称或描述"
+      rightActions={
+        <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
+          <Plus size={16} />新建技能
+        </button>
+      }
+    >
       {error && <ErrorBanner message={error} />}
       {!skills && !error && <div className="page-loading"><Spinner /></div>}
-      {skills && visible.length === 0 && <div className="empty">没有符合条件的技能</div>}
-      <div className="card-grid card-grid-skills">
-        {visible.map((skill) => (
-          <article key={skill.name} className="card">
-            <button type="button" className="card-main" onClick={() => setViewing(skill.name)}>
-              <span className="skill-icon"><Sparkles size={18} /></span>
-              <span className="card-text">
-                <span className="card-title">
-                  <span className="truncate">{skill.name}</span>
-                  <span className={`badge${skill.official ? ' badge-official' : ''}`}>{skill.official ? '官方' : '自定义'}</span>
-                </span>
-                <span className="card-description">{skill.description || '暂无描述'}</span>
-              </span>
-            </button>
-          </article>
+      {skills && groups.length === 0 && <div className="empty">没有符合条件的技能</div>}
+
+      <div className="aw-skill-groups">
+        {groups.map((group) => (
+          <section key={group.key} className="aw-skill-group">
+            <div className="aw-skill-group-head">
+              <h2>{group.label}</h2>
+              <span className="aw-skill-group-count">{group.skills.length}</span>
+            </div>
+            <div className="aw-skill-grid">
+              {group.skills.map((skill) => {
+                const category = resolveSkillCategory(skill)
+                return (
+                  <button
+                    key={skill.name}
+                    type="button"
+                    className="aw-resource-card"
+                    onClick={() => setViewing(skill.name)}
+                  >
+                    <SkillIconTile category={category} />
+                    <span className="aw-resource-card-body">
+                      <span className="aw-resource-card-top">
+                        <span className="aw-resource-card-title">{skill.displayName || skill.name}</span>
+                        {skill.official ? <OfficialBadge /> : <OwnerBadge label={skill.visibility === 'tenant' ? '共享' : '私有'} />}
+                      </span>
+                      <span className="aw-resource-card-meta">
+                        {skill.name} · {skill.version || 'v1.0'}
+                      </span>
+                      <span className="aw-resource-card-desc">{skill.description || '暂无描述'}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
         ))}
       </div>
+
       {viewing && (
         <SkillDetailDialog
           name={viewing}
@@ -88,7 +146,7 @@ export function SkillsView() {
       {removing && (
         <ConfirmDialog
           title="删除技能"
-          message={`确定删除“${removing.name}”吗？删除后不能恢复，但可以重新创建同名技能。`}
+          message={`确定删除“${removing.displayName || removing.name}”吗？删除后不能恢复，但可以重新创建同名技能。`}
           confirmLabel="删除"
           onCancel={() => setRemoving(undefined)}
           onConfirm={async () => {
@@ -98,44 +156,7 @@ export function SkillsView() {
           }}
         />
       )}
-    </div>
-  )
-}
-
-function SkillDetailDialog({ name, onClose, onEdit, onDelete }: {
-  name: string
-  onClose: () => void
-  onEdit: (skill: SkillDetail) => void
-  onDelete: (skill: SkillDetail) => void
-}) {
-  const [skill, setSkill] = useState<SkillDetail>()
-  const [error, setError] = useState('')
-  useEffect(() => {
-    getSkill(name).then(setSkill).catch((reason: unknown) => setError(errorText(reason)))
-  }, [name])
-  return (
-    <Dialog title={name} onClose={onClose} wide>
-      <div className="dialog-body">
-        {error && <ErrorBanner message={error} />}
-        {!skill && !error && <div className="page-loading"><Spinner /></div>}
-        {skill && (
-          <>
-            {skill.description && <p className="dialog-message">{skill.description}</p>}
-            {skill.skillMd
-              ? <div className="skill-body"><MarkdownText text={skill.skillMd} /></div>
-              : <p className="muted">这个技能的内容保存在 Bundle 中。</p>}
-          </>
-        )}
-      </div>
-      <div className="dialog-actions">
-        {skill?.canDelete && <button type="button" className="button button-danger-quiet" onClick={() => onDelete(skill)}><Trash2 size={14} />删除</button>}
-        <span className="spacer" />
-        {skill?.downloadUrl && (
-          <a className="button" href={skill.downloadUrl} target="_blank" rel="noopener noreferrer"><Download size={14} />下载 Bundle</a>
-        )}
-        {skill?.canModify && <button type="button" className="button button-primary" onClick={() => onEdit(skill)}><Pencil size={14} />编辑</button>}
-      </div>
-    </Dialog>
+    </ManagementShell>
   )
 }
 
@@ -154,7 +175,6 @@ function SkillEditor({ current, onClose, onSaved }: { current?: SkillDetail; onC
 
   const nameValid = /^[A-Za-z0-9_-]{1,64}$/.test(name)
   const bundleValid = /^https:\/\/\S+$/.test(bundleUrl.trim())
-  /** Metadata replaces the saved content as a whole, so it is left out unless the content changed. */
   const source: SkillSource | undefined =
     kind === 'skillMd'
       ? skillMd.trim() && skillMd !== current?.skillMd ? { skillMd } : undefined
@@ -182,7 +202,7 @@ function SkillEditor({ current, onClose, onSaved }: { current?: SkillDetail; onC
   }
 
   return (
-    <Dialog title={current ? `编辑 ${current.name}` : '新建技能'} onClose={onClose} wide>
+    <Dialog title={current ? `编辑 ${current.displayName || current.name}` : '新建技能'} onClose={onClose} wide>
       <div className="dialog-body form">
         <Field label="名称" hint="创建后不可修改。只能使用英文字母、数字、下划线和连字符，最多 64 个字符。">
           <input className="input" value={name} disabled={Boolean(current)} maxLength={64} onChange={(event) => setName(event.target.value)} />

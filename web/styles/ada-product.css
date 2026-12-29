@@ -1,0 +1,2115 @@
+/* Ada product UI styles (Shell, Welcome, Composer, Agents, Skills).
+ * Zero raw color literals: every color consumes tokens.css, keywords, or color-mix(). */
+
+/* ---- Header (exact AppHeader.tsx cropped lockup) ---- */
+.ada-header-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ada-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  margin-left: 2px;
+  transform: translateY(2px);
+}
+
+.ada-brand-icon-crop {
+  display: block;
+  width: 32px;
+  height: 28px;
+  flex: none;
+  overflow: hidden;
+}
+
+.ada-brand-icon-crop img {
+  display: block;
+  height: 28px;
+  width: auto;
+  max-width: none;
+  transform: translateX(1px);
+  user-select: none;
+}
+
+.ada-brand-wordmark-crop {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 24px;
+  flex: none;
+  overflow: hidden;
+}
+
+.ada-brand-wordmark-crop img {
+  position: absolute;
+  top: 0;
+  left: -30px;
+  height: 24px;
+  width: auto;
+  max-width: none;
+  user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ada-brand-wordmark-crop img {
+    filter: brightness(0) invert(1);
+  }
+}
+
+.ada-region-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--radius-control);
+  border: 0;
+  background: transparent;
+  transition: background var(--transition);
+}
+
+.ada-region-pill:hover {
+  background: var(--shell-hover);
+}
+
+.ada-region-icon {
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+  flex: none;
+}
+
+.ada-region-pill select {
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ---- Collapsible Sidebar (quiet Ada aesthetic) ---- */
+.ada-sidebar {
+  width: var(--aw-sidebar-width);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 0;
+  min-height: 0;
+  transition: width 180ms var(--ease-out);
+}
+
+.ada-sidebar.is-collapsed {
+  width: var(--aw-sidebar-collapsed-width);
+  align-items: center;
+  padding-inline: 8px;
+}
+
+.ada-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.ada-nav-item {
+  height: 34px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ada-sidebar.is-collapsed .ada-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.ada-nav-item svg {
+  color: var(--text-strong);
+  opacity: 0.78;
+  flex: none;
+}
+
+.ada-nav-item:hover {
+  background: var(--shell-hover);
+}
+
+.ada-nav-item.active {
+  background: var(--aw-session-row-active-bg);
+  font-weight: 500;
+}
+
+.ada-nav-item.active svg {
+  opacity: 1;
+}
+
+.ada-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ada-chats-region {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+
+.ada-chats-head {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px 6px;
+}
+
+.ada-chats-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.ada-chats-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-out);
+}
+
+.ada-chats-region:hover .ada-chats-actions,
+.ada-chats-region:focus-within .ada-chats-actions,
+.ada-chats-actions[data-open='true'] {
+  opacity: 1;
+}
+
+.ada-chats-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  transition: background var(--transition), color var(--transition);
+}
+
+.ada-chats-icon-btn:hover {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+.ada-chats-group-wrap {
+  position: relative;
+}
+
+.ada-chats-group-menu {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 8px;
+  z-index: 60;
+  min-width: 120px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ada-chats-group-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.ada-chats-group-opt:hover {
+  background: var(--shell-hover);
+}
+
+.ada-chats-group-opt.active {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ada-chats-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0 4px 8px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.ada-chats-search:focus-within {
+  border-color: var(--ring);
+}
+
+.ada-chats-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.ada-chats-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.ada-session-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ada-session-group-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-subtle);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 8px 2px;
+  border-radius: 5px;
+  text-align: left;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ada-session-group-header:hover {
+  background: var(--shell-hover);
+  color: var(--text-muted);
+}
+
+.ada-session-group-chevron {
+  transition: transform 140ms var(--ease-out);
+  flex: none;
+}
+
+.ada-session-group-chevron.open {
+  transform: rotate(90deg);
+}
+
+.ada-session-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+  transition: background var(--transition);
+}
+
+.ada-session-row:hover {
+  background: var(--shell-hover);
+}
+
+.ada-session-row.active {
+  background: var(--aw-session-row-active-bg);
+}
+
+.ada-session-link {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text-strong);
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ada-session-row.active .ada-session-link {
+  font-weight: 500;
+}
+
+.ada-session-delete {
+  opacity: 0;
+  margin-right: 4px;
+  flex: none;
+}
+
+.ada-session-row:hover .ada-session-delete,
+.ada-session-row:focus-within .ada-session-delete {
+  opacity: 1;
+}
+
+.ada-sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  width: calc(100% - 4px);
+}
+
+.ada-sidebar.is-collapsed .ada-sidebar-footer {
+  flex-direction: column;
+  border-top: 0;
+  padding: 8px 0 12px;
+}
+
+.ada-footer-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  flex: none;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ada-footer-collapse-btn:hover {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+/* ---- Ada Welcome Stage ---- */
+.aw-welcome-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--surface);
+}
+
+.aw-welcome-stage {
+  position: relative;
+  width: min(1080px, 100%);
+  height: calc(640px + max(0px, var(--aw-welcome-composer-height, 143px) - 143px));
+  flex: none;
+}
+
+.aw-welcome-heading-page {
+  position: absolute;
+  top: 106px;
+  left: max(185px, calc(50% - 203px));
+  max-width: calc(100% - max(185px, calc(50% - 203px)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  transition: opacity 180ms ease, transform 280ms ease;
+}
+
+.aw-welcome-stage[data-agent-deck-open] .aw-welcome-heading-page {
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+}
+
+.aw-welcome-title {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 41px;
+  letter-spacing: 0.02em;
+  color: var(--aw-home-title-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.aw-welcome-subtitle {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: 0.02em;
+  color: var(--aw-home-subtitle-fg);
+}
+
+/* Tilted mascot card stack overlapping composer top edge */
+.aw-welcome-deck {
+  position: absolute;
+  z-index: 2;
+  top: 96px;
+  left: max(0px, calc(50% - 388px));
+  width: 165px;
+  height: 125px;
+  --aw-deck-step: min(143px, calc((100% - 177px) / 3));
+  outline: none;
+}
+
+.aw-welcome-deck[data-deck-open] {
+  width: min(794px, calc(100% - max(0px, calc(50% - 388px))));
+}
+
+.aw-welcome-deck-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 125px;
+  height: 125px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aw-home-deck-border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 6px;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.aw-welcome-deck-card-front {
+  z-index: 5;
+  box-shadow: var(--aw-home-deck-shadow);
+  transform: rotate(-5deg);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.aw-welcome-deck-choice {
+  opacity: 0;
+  transform: translate(20px, 4px);
+  pointer-events: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.aw-welcome-deck-choice[data-deck-back] {
+  opacity: 1;
+}
+
+.aw-welcome-deck[data-deck-open] .aw-welcome-deck-card-front {
+  opacity: 0;
+  transform: translateY(-18px) rotate(0);
+}
+
+.aw-welcome-deck[data-deck-open] .aw-welcome-deck-choice {
+  left: calc(var(--aw-deck-index) * var(--aw-deck-step));
+  opacity: 1;
+  transform: translateY(-18px);
+  pointer-events: auto;
+}
+
+.aw-welcome-deck[data-deck-open] .aw-welcome-deck-choice:hover {
+  transform: translateY(-22px);
+}
+
+.aw-welcome-deck-art {
+  position: relative;
+  display: grid;
+  width: 113px;
+  height: 75px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--aw-home-deck-art-violet);
+}
+
+.aw-welcome-deck-choice[data-deck-back] .aw-welcome-deck-art {
+  background: var(--aw-home-deck-back-bg);
+}
+
+.aw-welcome-deck-art > img.aw-welcome-deck-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+
+.aw-welcome-deck-caption {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-welcome-agent-selector {
+  position: absolute;
+  top: 65px;
+  left: 126px;
+  z-index: 6;
+  transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aw-welcome-deck[data-deck-open] .aw-welcome-agent-selector {
+  top: 30px;
+  left: calc(3 * var(--aw-deck-step) + 137px);
+}
+
+.aw-welcome-switch-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+  box-shadow: var(--aw-home-switch-shadow);
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-welcome-switch-badge:hover:not(:disabled) {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+.aw-welcome-composer-frame {
+  position: absolute;
+  top: 209px;
+  left: 50%;
+  z-index: 4;
+  width: min(100%, 794px);
+  transform: translateX(-50%);
+}
+
+/* ---- Ada Composer ---- */
+.aw-prompt-composer {
+  width: 100%;
+  min-height: 143px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(180deg, var(--aw-composer-border-start), var(--aw-composer-border-end)) border-box;
+  box-shadow: none;
+}
+
+.aw-prompt-composer.is-session {
+  min-height: 92px;
+}
+
+.aw-prompt-composer textarea {
+  width: 100%;
+  min-height: 84px;
+  max-height: 240px;
+  padding: 14px 18px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  resize: none;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--text-strong);
+}
+
+.aw-prompt-composer.is-session textarea {
+  min-height: 44px;
+}
+
+.aw-prompt-composer textarea::placeholder {
+  color: var(--aw-composer-placeholder);
+}
+
+.aw-prompt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 18px 17px;
+}
+
+.aw-prompt-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.aw-prompt-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+
+.aw-composer-add-wrap {
+  position: relative;
+}
+
+.aw-composer-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--aw-composer-add-fg);
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-composer-add-btn:hover:not(:disabled),
+.aw-composer-add-btn[aria-expanded='true'] {
+  background: var(--aw-composer-add-hover-bg);
+  color: var(--aw-composer-add-hover-fg);
+}
+
+.aw-composer-add-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 224px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-block);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aw-composer-add-section {
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.aw-composer-add-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+  transition: background var(--transition);
+}
+
+.aw-composer-add-item:hover {
+  background: var(--shell-hover);
+}
+
+.aw-composer-add-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+.aw-composer-agent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 11px 0 4px;
+  border: 0;
+  border-radius: 134px;
+  background: var(--aw-composer-agent-bg);
+  color: var(--aw-composer-agent-label);
+  font-size: 14px;
+  line-height: 22px;
+  transition: filter var(--transition);
+}
+
+.aw-composer-agent-chip:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.aw-composer-agent-mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: none;
+  background: var(--aw-home-deck-art-violet);
+}
+
+.aw-composer-agent-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aw-composer-agent-label {
+  opacity: 0.72;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-composer-agent-switch-glyph {
+  width: 14px;
+  height: 14px;
+  opacity: 0.56;
+  flex: none;
+}
+
+.aw-prompt-send-orb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 186px;
+  background: linear-gradient(180deg, var(--aw-composer-send-start), var(--aw-composer-send-end));
+  box-shadow: var(--aw-composer-send-glow);
+  color: var(--aw-composer-send-disabled-fg);
+  transition: filter var(--transition), opacity var(--transition);
+}
+
+.aw-prompt-send-orb:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.aw-prompt-send-orb:disabled {
+  background: var(--aw-composer-send-disabled-bg);
+  box-shadow: none;
+  color: var(--aw-composer-send-disabled-fg);
+}
+
+/* ---- Model Selector (ghost trigger + pill trigger) ---- */
+.aw-model-selector {
+  position: relative;
+}
+
+.aw-model-trigger-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: color var(--transition);
+}
+
+.aw-model-trigger-ghost:hover:not(:disabled) {
+  color: var(--text-strong);
+}
+
+.aw-pill-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  max-width: 240px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.aw-model-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 260px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-block);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aw-model-section-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  padding: 2px 6px 0;
+}
+
+.aw-model-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aw-model-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+.aw-model-option:hover {
+  background: var(--shell-hover);
+}
+
+.aw-model-option.selected {
+  background: var(--aw-session-row-active-bg);
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.aw-thinking-pills {
+  display: flex;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.aw-thinking-pill {
+  flex: 1;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.aw-thinking-pill.selected {
+  border-color: var(--aw-prompt-primary);
+  background: color-mix(in oklab, var(--aw-prompt-primary) 12%, var(--surface));
+  color: var(--aw-prompt-primary);
+  font-weight: 500;
+}
+
+/* ---- Exact Ada Guide Scroller (219×183 cards with right-edge fade mask) ---- */
+.aw-welcome-task-launcher {
+  position: absolute;
+  top: calc(209px + var(--aw-welcome-composer-height, 143px) + 45px);
+  left: max(0px, calc(50% - 397px));
+  width: min(794px, 100%);
+  height: 183px;
+}
+
+.aw-welcome-guide-scroller {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  --aw-guide-fade-start: 72px;
+  --aw-guide-fade-end: 72px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--aw-guide-fade-start),
+    black calc(100% - var(--aw-guide-fade-end)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--aw-guide-fade-start),
+    black calc(100% - var(--aw-guide-fade-end)),
+    transparent
+  );
+}
+
+.aw-welcome-task-launcher[data-at-start] .aw-welcome-guide-scroller { --aw-guide-fade-start: 0px; }
+.aw-welcome-task-launcher[data-at-end] .aw-welcome-guide-scroller { --aw-guide-fade-end: 0px; }
+
+.aw-welcome-guide-scroller::-webkit-scrollbar { display: none; }
+
+.aw-welcome-guide-track {
+  display: flex;
+  width: max-content;
+  gap: 17px;
+}
+
+.aw-welcome-guide-card {
+  position: relative;
+  display: flex;
+  width: 219px;
+  height: 183px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--aw-home-guide-border);
+  border-radius: 19px;
+  background: var(--aw-home-guide-bg);
+  cursor: pointer;
+  padding: 14px 14px 0;
+  text-align: left;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.aw-welcome-guide-card:not(:disabled):hover {
+  border-color: color-mix(in oklab, var(--aw-home-accent-violet) 28%, var(--aw-home-guide-border));
+}
+
+.aw-welcome-guide-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aw-welcome-guide-heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aw-welcome-guide-title,
+.aw-welcome-guide-description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-welcome-guide-title {
+  color: var(--aw-home-guide-title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.aw-welcome-guide-description {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.aw-welcome-guide-tags {
+  display: flex;
+  height: 22px;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.aw-welcome-guide-tag {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--aw-home-guide-tag-bg);
+  padding-inline: 8px;
+  color: var(--aw-home-guide-tag-fg);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.aw-welcome-guide-preview {
+  position: absolute;
+  top: 98px;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  border: 1px solid var(--aw-home-guide-preview-border);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--aw-home-guide-preview-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 6px 8px 0;
+}
+
+.aw-welcome-guide-preview svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.aw-welcome-guide-arrow {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  width: 36px;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-out);
+}
+
+.aw-welcome-guide-arrow[data-guide-arrow='prev'] { left: 0; }
+.aw-welcome-guide-arrow[data-guide-arrow='next'] { right: 0; }
+
+.aw-welcome-guide-arrow[data-visible='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.aw-welcome-status-slot {
+  position: absolute;
+  top: calc(209px + var(--aw-welcome-composer-height, 143px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(794px, 100%);
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+}
+
+.aw-typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.14em;
+  background: var(--aw-home-accent-violet);
+  animation: aw-blink 0.9s steps(1) infinite;
+}
+
+@keyframes aw-blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-welcome-deck-card,
+  .aw-welcome-heading-page,
+  .aw-welcome-guide-arrow { transition: none; }
+  .aw-typewriter-cursor { animation: none; opacity: 0; }
+}
+
+/* Conversation Header */
+.aw-conversation-head {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.aw-conversation-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aw-conversation-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--aw-agent-avatar-ring);
+  flex: none;
+}
+
+.aw-conversation-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.aw-conversation-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-conversation-agent-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.aw-conversation-agent-link:hover {
+  color: var(--aw-prompt-primary);
+  text-decoration: underline;
+}
+
+/* ---- ManagementShell & Shared Badges ---- */
+.aw-mgmt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.aw-mgmt-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.aw-mgmt-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--text-strong);
+}
+
+.aw-mgmt-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.aw-tab-count {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+
+.segmented button.selected .aw-tab-count {
+  color: var(--text-muted);
+}
+
+.aw-official-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--aw-shared-badge-bg);
+  color: var(--aw-shared-badge-fg);
+  font-size: 11.5px;
+  font-weight: 500;
+  flex: none;
+  white-space: nowrap;
+}
+
+.aw-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--aw-owner-badge-bg);
+  color: var(--aw-owner-badge-fg);
+  border: 1px solid var(--aw-agent-owner-badge-border);
+  font-size: 11.5px;
+  font-weight: 500;
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---- Agents Grid & 138px Ada AgentCard ---- */
+.aw-agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.aw-agent-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 138px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  background: var(--aw-agent-card-bg);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition),
+    background var(--transition);
+}
+
+.aw-agent-card:hover,
+.aw-agent-card:focus-within {
+  border-color: var(--border-card-hover);
+  background: var(--aw-agent-card-hover-bg);
+  box-shadow: var(--shadow-hover);
+}
+
+.aw-agent-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.aw-agent-card-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--aw-agent-avatar-bg);
+  box-shadow: 0 0 0 1px var(--aw-agent-avatar-ring);
+  object-fit: cover;
+  flex: none;
+}
+
+.aw-agent-card-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aw-agent-card-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aw-agent-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-agent-card-id {
+  font-size: 12px;
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-agent-card-badge-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 64px;
+  height: 26px;
+  flex: none;
+}
+
+.aw-agent-card-badge {
+  transition: opacity 140ms var(--ease-out);
+}
+
+.aw-agent-card-chat-btn {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow-soft);
+  transition: opacity 140ms var(--ease-out), background var(--transition);
+}
+
+.aw-agent-card-chat-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+}
+
+.aw-agent-card:hover .aw-agent-card-badge,
+.aw-agent-card:focus-within .aw-agent-card-badge {
+  opacity: 0;
+}
+
+.aw-agent-card:hover .aw-agent-card-chat-btn,
+.aw-agent-card:focus-within .aw-agent-card-chat-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.aw-agent-card-desc {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---- AgentDetailPage & AgentDetailHero ---- */
+.aw-agent-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.aw-agent-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aw-agent-hero {
+  position: relative;
+  min-height: 260px;
+  padding: 26px 28px;
+  border-radius: 12px;
+  background: var(--aw-agent-hero-bg);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.aw-agent-hero-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 2;
+}
+
+.aw-agent-hero-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.aw-agent-hero-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--aw-agent-avatar-bg);
+  box-shadow: 0 0 0 1px var(--aw-agent-avatar-ring);
+  object-fit: cover;
+}
+
+.aw-agent-hero-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.aw-agent-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.aw-agent-hero-meta code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.aw-agent-hero-desc {
+  margin: 0;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text);
+}
+
+.aw-agent-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.aw-agent-hero-stat-item {
+  border-left: 1px solid var(--aw-agent-hero-stat-border);
+  padding: 0 16px;
+}
+
+.aw-agent-hero-stat-item:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.aw-agent-hero-stat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 64px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.aw-agent-hero-stat-btn:hover {
+  background: var(--aw-agent-hero-stat-hover);
+  transform: translateY(-1px);
+}
+
+.aw-agent-hero-stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.aw-agent-hero-stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--text-strong);
+}
+
+.aw-agent-hero-right {
+  position: relative;
+  height: 232px;
+  min-width: 0;
+}
+
+.aw-agent-faq-watermarks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  pointer-events: auto;
+}
+
+.aw-agent-faq-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aw-agent-faq-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 48%;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--aw-agent-faq-bg);
+  color: var(--aw-agent-faq-fg);
+  font-size: 12px;
+  font-weight: 500;
+  overflow: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-agent-faq-pill:hover {
+  background: var(--aw-agent-faq-bg-open);
+  color: var(--aw-agent-faq-fg-open);
+}
+
+.aw-agent-faq-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-agent-faq-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.72;
+  flex: none;
+}
+
+.aw-hero-stack {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  pointer-events: none;
+}
+
+.aw-hero-lanyard {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  transform: translateX(-50%);
+  z-index: 45;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.aw-hero-identity-card {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 174px;
+  height: 224px;
+  margin-left: -96px;
+  padding: 36px 16px 14px;
+  border: 1px solid var(--aw-agent-identity-border);
+  border-radius: 14px;
+  background-color: var(--aw-agent-identity-corner-fill);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: var(--aw-agent-identity-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 35;
+  pointer-events: auto;
+  transform-origin: 50% 16px;
+  transform: rotate(9deg);
+  transition: transform 220ms var(--ease-out);
+}
+
+.aw-hero-stack:hover .aw-hero-identity-card,
+.aw-hero-stack:focus-within .aw-hero-identity-card {
+  transform: translateX(-28px) rotate(14deg);
+}
+
+.aw-hero-identity-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--aw-agent-identity-accent);
+  background: var(--aw-agent-identity-avatar-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.aw-hero-identity-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aw-hero-identity-role {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+  color: var(--aw-agent-identity-ink);
+  text-transform: uppercase;
+  white-space: pre-line;
+}
+
+.aw-hero-identity-rule {
+  width: 28px;
+  height: 2px;
+  margin: 8px 0;
+  background: var(--aw-agent-identity-accent);
+}
+
+.aw-hero-identity-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--aw-agent-identity-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.aw-hero-identity-desc {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--aw-agent-identity-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.aw-hero-resource-card {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 162px;
+  height: 212px;
+  margin-left: -48px;
+  padding: 28px 12px 12px;
+  border: 1px solid var(--aw-agent-resource-border);
+  border-radius: 14px;
+  background-image: var(--aw-agent-resource-card);
+  background-size: 100% 100%;
+  color: var(--aw-agent-resource-card-fg);
+  box-shadow: var(--aw-agent-resource-shadow);
+  z-index: 25;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transform-origin: 50% 16px;
+  transform: rotate(-6deg);
+  transition: transform 220ms var(--ease-out);
+}
+
+.aw-hero-stack:hover .aw-hero-resource-card,
+.aw-hero-stack:focus-within .aw-hero-resource-card {
+  transform: translateX(74px) rotate(-14deg);
+}
+
+.aw-hero-resource-hole {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid var(--aw-agent-resource-border);
+  background: var(--aw-agent-identity-hole);
+  box-shadow: var(--aw-agent-identity-hole-shadow);
+}
+
+.aw-hero-resource-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aw-hero-resource-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--aw-agent-resource-pill-border);
+  background: var(--aw-agent-resource-pill-bg);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.aw-hero-resource-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-hero-resource-overflow {
+  align-self: flex-end;
+  margin-top: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--aw-agent-resource-icon-bg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Two-column AgentEditorPage body */
+.aw-agent-editor-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.aw-agent-section-nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aw-agent-section-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+  transition: background var(--transition), color var(--transition);
+}
+
+.aw-agent-section-link:hover {
+  background: var(--shell-hover);
+  color: var(--text-strong);
+}
+
+.aw-agent-section-link.active {
+  background: var(--aw-session-row-active-bg);
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.aw-agent-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.aw-agent-section-card {
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aw-agent-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aw-agent-section-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ---- Skills Category-Grouped ResourceCards ---- */
+.aw-skill-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.aw-skill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aw-skill-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aw-skill-group-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.aw-skill-group-count {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.aw-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 340px));
+  gap: 14px;
+}
+
+.aw-resource-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.aw-resource-card:hover {
+  border-color: var(--border-card-hover);
+  box-shadow: var(--shadow-hover);
+}
+
+.aw-skill-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.aw-skill-tile-blue { background: var(--aw-skill-tile-blue-bg); color: var(--aw-skill-tile-blue-fg); }
+.aw-skill-tile-violet { background: var(--aw-skill-tile-violet-bg); color: var(--aw-skill-tile-violet-fg); }
+.aw-skill-tile-emerald { background: var(--aw-skill-tile-emerald-bg); color: var(--aw-skill-tile-emerald-fg); }
+.aw-skill-tile-amber { background: var(--aw-skill-tile-amber-bg); color: var(--aw-skill-tile-amber-fg); }
+.aw-skill-tile-cyan { background: var(--aw-skill-tile-cyan-bg); color: var(--aw-skill-tile-cyan-fg); }
+.aw-skill-tile-rose { background: var(--aw-skill-tile-rose-bg); color: var(--aw-skill-tile-rose-fg); }
+.aw-skill-tile-slate { background: var(--aw-skill-tile-slate-bg); color: var(--aw-skill-tile-slate-fg); }
+
+.aw-resource-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aw-resource-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aw-resource-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-resource-card-meta {
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-resource-card-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aw-skill-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.aw-skill-detail-titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.aw-skill-detail-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aw-skill-detail-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.aw-skill-detail-sub {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-subtle);
+}
+
+.aw-skill-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aw-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Responsive fallback so narrow viewports never overlap */
+@media (max-width: 1120px) {
+  .aw-agent-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .aw-agent-hero-right {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .aw-agent-editor-layout {
+    grid-template-columns: 1fr;
+  }
+  .aw-agent-section-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 860px) {
+  .aw-welcome-stage {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 0;
+  }
+  .aw-welcome-deck,
+  .aw-welcome-heading-page,
+  .aw-welcome-composer-frame,
+  .aw-welcome-task-launcher,
+  .aw-welcome-status-slot {
+    position: static;
+    transform: none;
+    left: auto;
+    top: auto;
+    max-width: 100%;
+  }
+  .aw-welcome-heading-page {
+    align-items: center;
+    text-align: center;
+  }
+  .aw-agent-hero,
+  .aw-agent-editor-layout {
+    grid-template-columns: 1fr;
+  }
+  .aw-agent-section-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
